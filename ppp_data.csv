@@ -1,0 +1,222 @@
+Country,PPP_Billions_USD,Rank
+China,33598.000,1
+United States,25676.000,2
+India,14244.000,3
+Russia,6089.000,4
+Japan,5715.000,5
+Germany,5247.000,6
+Brazil,4165.000,7
+Indonesia,4102.000,8
+France,3732.000,9
+United Kingdom,3636.000,10
+Italy,3133.000,11
+Turkey (Turkiye),3018.000,12
+Mexico,2883.000,13
+"Korea, South",2607.000,14
+Spain,2361.000,15
+Canada,2341.000,16
+Saudi Arabia,2213.000,17
+Egypt,1958.000,18
+Taiwan,1743.000,19
+Poland,1649.000,20
+Australia,1635.000,21
+Thailand,1558.000,22
+Iran,1486.000,23
+Bangladesh,1473.000,24
+Vietnam,1456.000,25
+Pakistan,1390.000,26
+Nigeria,1318.000,27
+Netherlands,1276.000,28
+Argentina,1213.000,29
+Malaysia,1212.000,30
+Philippines,1202.000,31
+Colombia,978.592,32
+South Africa,870.420,33
+Singapore,800.304,34
+Romania,774.376,35
+Belgium,749.229,36
+United Arab Emirates,745.994,37
+Switzerland,741.035,38
+Kazakhstan,739.385,39
+Algeria,722.912,40
+Sweden,668.628,41
+Ireland,620.544,42
+Chile,596.556,43
+Iraq,585.887,44
+Austria,581.131,45
+Ukraine,577.583,46
+Peru,535.911,47
+Czechia,521.928,48
+Norway,507.680,49
+Hong Kong,497.880,50
+Israel,472.177,51
+Portugal,448.226,52
+Denmark,440.558,53
+Greece,392.205,54
+Hungary,389.207,55
+Ethiopia,380.895,56
+Uzbekistan,379.989,57
+Morocco,350.594,58
+Kenya,328.632,59
+Qatar,317.064,60
+Finland,313.591,61
+Sri Lanka,301.407,62
+Burma,287.559,63
+Angola,278.239,64
+Dominican Republic,276.884,65
+Belarus,265.220,66
+New Zealand,257.117,67
+Ecuador,252.728,68
+Tanzania,246.706,69
+Ghana,243.124,70
+Guatemala,232.673,71
+Kuwait,225.947,72
+Azerbaijan,225.198,73
+Bulgaria,219.645,74
+Slovakia,218.762,75
+Cote d'Ivoire,215.018,76
+Oman,193.591,77
+Serbia,177.093,78
+Croatia,164.825,79
+Panama,164.484,80
+"Congo, Democratic Republic of the",164.367,81
+Tunisia,156.086,82
+Nepal,149.643,83
+Uganda,144.137,84
+Cameroon,143.264,85
+Puerto Rico,141.344,86
+Costa Rica,138.371,87
+Lithuania,136.227,88
+Turkmenistan,134.555,89
+Cambodia,123.676,90
+Bolivia,122.200,91
+Paraguay,112.919,92
+Venezuela,110.943,93
+Jordan,109.986,94
+Uruguay,108.502,95
+Slovenia,103.118,96
+Syria,98.858,97
+Sudan,94.420,98
+Bahrain,93.937,99
+Georgia,91.849,100
+Libya,90.609,101
+Luxembourg,86.871,102
+Senegal,83.183,103
+Afghanistan,82.238,104
+Cuba,81.165,105
+Zambia,79.207,106
+Macau,77.524,107
+El Salvador,73.961,108
+Latvia,72.516,109
+Honduras,71.297,110
+Mali,71.253,111
+Laos,66.905,112
+Lebanon,65.415,113
+Bosnia and Herzegovina,64.641,114
+Armenia,60.909,115
+Burkina Faso,60.001,116
+Guinea,59.439,117
+Mongolia,59.221,118
+Guyana,58.423,119
+Zimbabwe,57.391,120
+Estonia,57.001,121
+Benin,56.424,122
+Nicaragua,52.989,123
+Madagascar,52.968,124
+Chad,52.895,125
+Mozambique,51.786,126
+Albania,51.360,127
+Kyrgyzstan,50.907,128
+Tajikistan,50.370,129
+Cyprus,50.055,130
+Gabon,48.045,131
+Niger,47.921,132
+Rwanda,46.543,133
+Botswana,45.553,134
+Papua New Guinea,45.487,135
+North Macedonia,43.844,136
+Trinidad and Tobago,43.362,137
+Moldova,39.342,138
+"Congo, Republic of the",39.147,139
+Brunei,36.640,140
+Malawi,35.425,141
+Malta,34.731,142
+Mauritius,34.406,143
+Mauritania,33.069,144
+Haiti,32.971,145
+Namibia,31.154,146
+Equatorial Guinea,29.248,147
+Jamaica,29.130,148
+Togo,27.115,149
+Somalia,26.770,150
+Sierra Leone,26.728,151
+Iceland,26.561,152
+Kosovo,25.019,153
+Gaza Strip,20.339,154
+West Bank,20.339,155
+Yemen,18.719,156
+Montenegro,17.375,157
+"Korea, North",15.416,158
+"Bahamas, The",14.544,159
+Fiji,13.100,160
+Eswatini,12.885,161
+Maldives,12.325,162
+Suriname,12.316,163
+Burundi,11.739,164
+Bhutan,11.517,165
+Liberia,9.308,166
+Monaco,8.924,167
+New Caledonia,8.469,168
+"Gambia, The",8.365,169
+Djibouti,7.995,170
+Liechtenstein,7.172,171
+Bermuda,6.808,172
+South Sudan,6.752,173
+Lesotho,6.166,174
+French Polynesia,6.007,175
+Central African Republic,5.926,176
+Guinea-Bissau,5.912,177
+Timor-Leste,5.863,178
+Cayman Islands,5.705,179
+Barbados,5.634,180
+Jersey,5.569,181
+Belize,5.538,182
+Andorra,5.402,183
+Cabo Verde,5.200,184
+Virgin Islands,4.900,185
+Saint Lucia,4.359,186
+Aruba,4.350,187
+Curacao,4.312,188
+Greenland,4.040,189
+Faroe Islands,3.834,190
+Seychelles,3.549,191
+Comoros,3.092,192
+Antigua and Barbuda,2.772,193
+Eritrea,2.534,194
+San Marino,2.393,195
+Grenada,2.080,196
+Solomon Islands,2.070,197
+Sint Maarten,1.986,198
+Saint Vincent and the Grenadines,1.883,199
+British Virgin Islands,1.634,200
+Turks and Caicos Islands,1.554,201
+Samoa,1.503,202
+Saint Kitts and Nevis,1.465,203
+Sao Tome and Principe,1.291,204
+Northern Mariana Islands,1.242,205
+Dominica,1.241,206
+Vanuatu,1.039,207
+Tonga,0.740,208
+American Samoa,0.658,209
+Kiribati,0.438,210
+"Micronesia, Federated States of",0.433,211
+Cook Islands,0.401,212
+Anguilla,0.362,213
+Palau,0.280,214
+Marshall Islands,0.271,215
+Saint Pierre and Miquelon,0.261,216
+Nauru,0.151,217
+Montserrat,0.089,218
+Tuvalu,0.057,219
+Niue,0.019,220
+Tokelau,0.008,221

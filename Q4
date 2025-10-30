@@ -1,0 +1,288 @@
+# Q4.py
+import csv, os, re, time
+from pathlib import Path
+CIA_FILE = "/Users/sadaf/python(data200)/Real GDP (purchasing power parity).csv"
+
+
+
+BASE = Path(__file__).resolve().parent
+DATA_FILE    = str(BASE / "ppp_data.csv")
+CIA_FILE     = str(BASE / "Real GDP (purchasing power parity).csv")
+DELETED_FILE = str(BASE / "deleted_info.csv")
+
+
+
+fmt   = lambda e: f'{e["Country"]:25} | Rank: {e["Rank"]:4d} | PPP: ${e["PPP"]:,.3f} B'
+key   = lambda s: (s or "").strip().lower()
+ask   = lambda m: input(m).strip()
+ask_f = lambda m: float(ask(m))
+ask_l = lambda m: [x.strip() for x in re.split(r"[;,]", ask(m)) if x.strip()]
+now   = lambda: int(time.time())
+
+cache = {}
+
+
+def parse_value_to_billions(val):
+    if val is None: return 0.0
+    s = str(val).lower().strip().replace(",", "")
+    m = re.search(r"\$?([0-9]*\.?[0-9]+)\s*(trillion|billion)", s)
+    if m:
+        n,u = float(m.group(1)), m.group(2)
+        return n * (1000.0 if u == "trillion" else 1.0)
+    digits = re.sub(r"[^0-9.]", "", s)
+    return float(digits)/1_000_000_000.0 if digits else 0.0
+
+
+def write_rows(rows):
+    with open(DATA_FILE, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["Country","PPP_Billions_USD","Rank"])
+        for e in rows:
+            w.writerow([e["Country"], f'{e["PPP"]:.3f}', e["Rank"]])
+
+def read_rows():
+    if not os.path.exists(DATA_FILE): return []
+    out = []
+    with open(DATA_FILE, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            try:
+                out.append({
+                    "Country": r["Country"].strip(),
+                    "PPP": float(r.get("PPP_Billions_USD") or 0.0),
+                    "Rank": int(r.get("Rank") or 0),
+                })
+            except:
+                pass
+    return out
+
+
+def recompute_ranks():
+    rows = sorted(cache.values(), key=lambda e: (-e["PPP"], e["Country"]))
+    for i,e in enumerate(rows, 1): e["Rank"] = i
+    return rows
+
+def save():
+    write_rows(recompute_ranks())
+
+def load():
+    cache.clear()
+    if (not os.path.exists(DATA_FILE)) or os.path.getsize(DATA_FILE) == 0:
+        import_from_cia()
+    for e in read_rows():
+        cache[key(e["Country"])] = e
+    save()
+
+#imports the cia file 
+def import_from_cia():
+    print(f"[import_from_cia] Using CIA_FILE at: {CIA_FILE}")
+    if not os.path.exists(CIA_FILE):
+        print("[import_from_cia] CIA file not found.")
+        write_rows([])
+        return False
+
+    for enc in ("utf-8-sig", "utf-16", "utf-8"):
+        try:
+            with open(CIA_FILE, "r", encoding=enc, newline="") as f:
+                sample = f.read(4096) or ""
+                f.seek(0)
+                try:
+                    dialect = csv.Sniffer().sniff(sample, delimiters=",;\t")
+                except Exception:
+                    dialect = csv.excel
+
+                rdr = csv.reader(f, dialect)
+                try:
+                    raw_headers = next(rdr)
+                except StopIteration:
+                    print("[import_from_cia] File is empty.")
+                    write_rows([])
+                    return False
+
+                headers = [h.strip().lstrip("\ufeff").lower() for h in raw_headers]
+                print("[import_from_cia] Detected headers:", headers)
+
+                def find_col(*names):
+                    for n in names:
+                        if n in headers:
+                            return headers.index(n)
+                    return None
+
+                i_name  = find_col("name","country","country_name","\ufeffname")
+                i_value = find_col("value","gdp (ppp)","gdp_ppp","gdp_ppp_usd","gdp ppp")
+                i_rank  = find_col("ranking","rank")
+
+                if i_name is None or i_value is None:
+                    print("[import_from_cia] Required columns not found (need 'name' and 'value'). Trying next encoding …")
+                    continue
+
+                rows_out = []
+                rownum = 0
+                for row in rdr:
+                    rownum += 1
+                    if not row or len(row) <= max(i_name, i_value):
+                        continue
+                    country = (row[i_name] or "").strip()
+                    if not country:
+                        continue
+                    ppp_b = parse_value_to_billions(row[i_value])
+                    rank_i = 0
+                    if i_rank is not None and len(row) > i_rank:
+                        try:
+                            rank_i = int(str(row[i_rank]).strip() or "0")
+                        except Exception:
+                            rank_i = 0
+                    rows_out.append({"Country": country, "PPP": ppp_b, "Rank": rank_i})
+
+                rows_out.sort(key=lambda e: (-e["PPP"], e["Country"]))
+                for i, e in enumerate(rows_out, 1):
+                    e["Rank"] = i
+
+                write_rows(rows_out)
+                print(f"[import_from_cia] Imported {len(rows_out)} rows using encoding {enc}.")
+                return len(rows_out) > 0
+
+        except UnicodeError:
+            continue
+        except Exception as ex:
+            print("[import_from_cia] Error while reading:", ex)
+            break
+
+    write_rows([])
+    return False
+
+#  CRUD 
+def lookup(country): return cache.get(key(country))
+
+def upsert(country, ppp_billions):
+    cache[key(country)] = {"Country": country.strip(), "PPP": float(ppp_billions), "Rank": 0}
+    save()
+    return cache[key(country)]
+
+def modify(country, new_ppp):
+    e = lookup(country)
+    if not e: raise KeyError(f"Not found: {country}")
+    e["PPP"] = float(new_ppp)
+    save()
+    return e
+
+def delete_many(countries):
+    removed = []
+    for c in countries:
+        e = cache.pop(key(c), None)
+        if e: removed.append(e)
+    if removed:
+        log_deleted(removed)
+        save()
+    return removed
+
+def log_deleted(rows):
+    new_file = not os.path.exists(DELETED_FILE)
+    with open(DELETED_FILE, "a", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        if new_file: w.writerow(["Country","PPP_Billions_USD","Rank","DeletedAtEpoch"])
+        ts = now()
+        for e in rows:
+            w.writerow([e["Country"], f'{e["PPP"]:.3f}', e["Rank"], ts])
+
+def merge_deleted(prefer_existing=True):
+    if not os.path.exists(DELETED_FILE): return 0
+    merged = 0
+    with open(DELETED_FILE, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            c = (r.get("Country") or "").strip()
+            v = r.get("PPP_Billions_USD")
+            if not c or v is None: continue
+            k, v = key(c), float(v)
+            if k in cache:
+                if not prefer_existing:
+                    cache[k]["PPP"] = v
+            else:
+                cache[k] = {"Country": c, "PPP": v, "Rank": 0}
+                merged += 1
+    save()
+    return merged
+
+def compare(a, b):
+    e1, e2 = lookup(a), lookup(b)
+    miss = [n for n,e in ((a,e1),(b,e2)) if e is None]
+    if miss: raise KeyError("Not found: " + ", ".join(miss))
+    return e1, e2
+
+def combined(countries):
+    hits, miss = [], []
+    for c in countries:
+        e = lookup(c)
+        (hits if e else miss).append(e or c)
+    if miss: raise KeyError("Not found: " + ", ".join(miss))
+    return hits, sum(e["PPP"] for e in hits)
+
+# Diagnostics 
+def diagnostics():
+    print("\n--- Diagnostics ---")
+    print("CIA file exists?:", os.path.exists(CIA_FILE), f'-> "{CIA_FILE}"')
+    print("Working CSV exists?:", os.path.exists(DATA_FILE), f'-> "{DATA_FILE}"')
+    try:
+        with open(DATA_FILE, encoding="utf-8") as f:
+            print("ppp_data.csv line count (incl. header):", sum(1 for _ in f))
+    except Exception as e:
+        print("Could not read ppp_data.csv:", e)
+    print("Cache size:", len(cache))
+    sample = sorted(cache.values(), key=lambda e: e["Country"])[:10]
+    print("Sample countries:", ", ".join(e["Country"] for e in sample) if sample else "(none)")
+    print("-------------------\n")
+# Debugging
+def _detect_encoding(path):
+    # Try likely encodings quickly
+    for enc in ("utf-8-sig", "utf-16", "utf-8"):
+        try:
+            with open(path, "r", encoding=enc) as f:
+                f.read(1024)
+            return enc
+        except Exception:
+            continue
+    return None
+
+
+
+
+
+#menu
+def menu():
+    load()
+    actions = {
+        "1": lambda: (load(), print("Reloaded.")),
+        "2": lambda: (lambda n: print(fmt(lookup(n)) if lookup(n) else "Not found."))(ask("Country: ")),
+        "3": lambda: (lambda n,v: print("Saved ->", fmt(upsert(n,v))))(ask("Country: "), ask_f("PPP (billions USD): ")),
+        "4": lambda: (lambda n,v: print("Updated ->", fmt(modify(n,v))))(ask("Country to modify: "), ask_f("New PPP (billions USD): ")),
+        "5": lambda: (lambda a,b: [print(lbl+":", fmt(e)) for lbl,e in zip(("First","Second"), compare(a,b))])(ask("First country: "), ask("Second country: ")),
+        "6": lambda: (lambda L: (lambda rows,total: [print(fmt(e)) for e in rows] or print(f"TOTAL: ${total:,.3f} B"))(*combined(L)))(ask_l("Countries (comma/semicolon separated): ")),
+        "7": lambda: (lambda L: print("Deleted and logged.") if delete_many(L) else print("No matches."))(ask_l("Delete countries: ")),
+        "8": lambda: (lambda pref: print(f"Merged {merge_deleted(pref)} entries back."))((ask("Prefer existing when merging? (Y/n): ").lower()!="n")),
+        "9": lambda: [print(fmt(e)) for e in sorted(cache.values(), key=lambda e:(-e["PPP"], e["Country"]))[:10]],
+        "10": lambda: (print("Rebuilt from CIA and reloaded.") if import_from_cia() else print("Could not rebuild (CIA file missing or unreadable).")) or load(),
+        "11": diagnostics,
+        "0": lambda: (_ for _ in ()).throw(SystemExit),
+    }
+    while True:
+        print("\n=== PPP Menu (Simple) ===")
+        print("1) Reload data (auto-import if empty)")
+        print("2) Lookup country")
+        print("3) Add/Update country")
+        print("4) Modify existing country")
+        print("5) Compare two countries")
+        print("6) Combined PPP (list)")
+        print("7) Delete countries")
+        print("8) Merge from deleted_info.csv")
+        print("9) Show Top 10")
+        print("10) Rebuild from CIA file now")
+        print("11) Diagnostics")
+        print("0) Exit")
+        try:
+            (actions.get(ask("Choose 0-11: ")) or (lambda: print("Invalid choice.")))()
+        except SystemExit:
+            print("Bye!"); break
+        except Exception as ex:
+            print("Error:", ex)
+
+if __name__ == "__main__":
+    menu()

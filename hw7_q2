@@ -1,0 +1,51 @@
+import hashlib
+
+class hashFunction:
+    def __init__(self):
+        pass
+
+    def getHashValue(self, message, type):
+        algo = type.upper()
+        data = message.encode('utf-8')
+        if algo == 'MD5':
+            return hashlib.md5(data).hexdigest()
+        elif algo == 'SHA256':
+            return hashlib.sha256(data).hexdigest()
+        else:
+            return None
+
+    def getHashKey(self, message, type):
+        return None
+
+users = {}
+hasher = hashFunction()
+
+def register(username, password):
+    if username in users:
+        return False
+    users[username] = hasher.getHashValue(password, 'SHA256')
+    return True
+
+def login(username, password):
+    return users.get(username) == hasher.getHashValue(password, 'SHA256')
+
+def hashComputation():
+    while True:
+        cmd = input("[r]egister  [l]ogin  [s]how  [q]uit: ").strip().lower()
+        if cmd == "q":
+            break
+        elif cmd == "s":
+            print(users)
+        elif cmd == "r":
+            u = input("username: ").strip()
+            p = input("password: ").strip()
+            print("registered." if register(u, p) else "username already exists.")
+        elif cmd == "l":
+            u = input("username: ").strip()
+            p = input("password: ").strip()
+            print("login successful." if login(u, p) else "invalid username or password.")
+        else:
+            print("unknown option.")
+
+if __name__ == "__main__":  
+    hashComputation()
